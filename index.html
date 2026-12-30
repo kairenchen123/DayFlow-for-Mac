@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c3d6ee">
+  <title>日序 DayFlow — 轻量的 Mac 桌面与菜单栏日历</title>
+  <meta name="description" content="日序是一款原生 Mac 日历。把月历放在桌面，在菜单栏查看日程，随手记下约定。支持农历、节气、调休和 Mac 日历同步。">
+  <link rel="icon" href="./assets/dayflow.png">
+  <link rel="preload" href="./assets/dawn.jpg" as="image">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./almanac.js" defer></script>
+  <script src="./calendar.js" defer></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="apple" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M17.1 1c.2 1.4-.5 2.9-1.3 3.8-.9 1-2.2 1.7-3.5 1.6-.2-1.3.5-2.8 1.4-3.7 1-.9 2.3-1.6 3.4-1.7ZM21.7 17.1c-.4 1.1-.7 1.8-1.3 2.7-1.1 1.6-2.2 3.4-4 3.4-1.6 0-2.1-1-4.1-1-1.9 0-2.6 1-4.1 1-1.7 0-3-1.9-4.1-3.5C1.2 15.3 1 9.9 3.7 7.7c1.8-1.5 4.1-1.8 6.2-1 1 .4 1.7.7 2.5.7 1 0 1.9-.6 3.2-.9 2.3-.5 4.4.1 5.9 2-4.1 2.4-3.6 7.1.2 8.6Z"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.6 22.4c.57.11.78-.25.78-.55v-2.14c-3.2.7-3.87-1.36-3.87-1.36-.52-1.32-1.28-1.67-1.28-1.67-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.75 2.69 1.25 3.34.95.1-.74.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.3-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.1 11.1 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.13c0 .31.21.67.79.55A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 14a9.1 9.1 0 0 1-11-11.1A9.2 9.2 0 1 0 20.9 14Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6M18.4 18.4 20 20M4 20l1.6-1.6M18.4 5.6 20 4"/></symbol>
+    <symbol id="desk" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M12 17v4m-4 0h8"/></symbol>
+    <symbol id="bar" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20m-8-2.5h.1m3 0h.1"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.3"/><path d="m9 4 1-2h4l.8 2.2 1.3.6 2.2-.9 2.7 2.8-.9 2.1.7 1.4L23 11v3l-2.2.7-.7 1.4.8 2.1-2.7 2.8-2.3-1-1.3.6L14 23h-4l-.8-2.3-1.3-.6-2.1.9L3 18.2l.9-2.2-.7-1.3L1 14v-3.5l2.2-.8.6-1.3L3 6.5l2.8-2.8 2.1.9Z" transform="translate(1.2 1) scale(.9)"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path d="M4 17q2-2 2-8a6 6 0 0 1 12 0q0 6 2 8H4Zm6 3q2 3 4 0"/></symbol>
+    <symbol id="sync" viewBox="0 0 24 24"><path d="M21 9a9.4 9.4 0 0 0-16-3l-2 3m0-6v6h6m-6 6a9.4 9.4 0 0 0 16 3l2-3m0 6v-6h-6"/></symbol>
+    <symbol id="date" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></symbol>
+  </svg>
+  <main>
+    <section class="hero" id="home" aria-label="日序应用首页">
+      <div class="sky" aria-hidden="true"></div>
+      <header class="wrap">
+        <a class="brand" href="#home"><img src="./assets/dayflow.png" alt="" width="44" height="44">日序 <span>DayFlow</span></a>
+        <nav aria-label="站点导航">
+          <div id="links"><a href="#features">功能亮点</a><a href="#install">安装指南</a><a href="#faq">常见问题</a></div>
+          <a class="github" aria-label="GitHub 项目仓库" href="https://github.com/kairenchen123/DayFlow-for-Mac"><svg><use href="#github"/></svg><span>GitHub</span><svg><use href="#arrow"/></svg></a>
+          <button id="theme" aria-label="切换为深色模式"><svg><use href="#moon"/></svg></button>
+          <button id="menu" aria-label="导航菜单" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button>
+        </nav>
+      </header>
+      <div class="hero-content wrap">
+        <div class="intro">
+          <a class="version" href="https://github.com/kairenchen123/DayFlow-for-Mac/releases/latest"><i></i>v0.1.2 现已发布 <svg><use href="#next"/></svg></a>
+          <h1>一眼看整月，<br>随手记<span>今天<svg viewBox="0 0 176 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 16 Q69 -2 170 6 Q175 7 169 10 Q85 5 4 19 Q0 20 2 16Z"/></svg></span>。</h1>
+          <p>一款轻量的 Mac 原生日历。<br>在桌面和菜单栏，随时查看日程、农历与节气。</p>
+          <div class="ctas">
+            <a class="primary" href="https://github.com/kairenchen123/DayFlow-for-Mac/releases/latest/download/DayFlow.dmg"><svg><use href="#apple"/></svg>下载 Mac 版</a>
+            <a class="guide" href="#install">安装指南 <svg><use href="#next"/></svg></a>
+          </div>
+          <small>macOS 14+ <b>·</b> Apple 芯片与 Intel 通用</small>
+        </div>
+        <div class="showcase" id="preview" aria-label="交互演示，仅含示例日程">
+          <div class="mockbar" hidden><span id="menuDate"></span><svg viewBox="0 0 24 24"><path d="M3 10q9-8 18 0M6 13q6-5 12 0M9 16q3-2 6 0M12 19h.1"/></svg><span>100%</span></div>
+          <div class="widget">
+            <div class="toolbar">
+              <strong id="month" aria-live="polite"></strong>
+              <div class="dots" aria-hidden="true"></div>
+              <button id="prev" aria-label="上个月"><svg><use href="#next"/></svg></button>
+              <button id="today">今天</button>
+              <button id="nextMonth" aria-label="下个月"><svg><use href="#next"/></svg></button>
+              <button id="settings" aria-label="日历预览设置" aria-expanded="false" aria-controls="preferences"><svg><use href="#gear"/></svg></button>
+            </div>
+            <div id="preferences" hidden>
+              <label>背景不透明度<input id="opacity" type="range" min="45" max="100" value="82"></label>
+              <label>显示农历<input id="lunar" type="checkbox" checked></label>
+              <label>隐藏日程标题<input id="privacy" type="checkbox"></label>
+            </div>
+            <div class="week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            <div id="days" aria-label="选择日期"></div>
+            <section class="agenda" aria-label="当天的示例日程">
+              <div class="summary"><strong id="selected"></strong><span id="caption"></span><button id="add" aria-label="添加示例日程"><svg><use href="#plus"/></svg></button></div>
+              <div id="events" aria-live="polite"></div>
+            </section>
+            <noscript>开启 JavaScript 可预览日历。下载和安装指南可直接使用。</noscript>
+          </div>
+          <div class="switcher" role="group" aria-label="选择预览样式">
+            <button aria-pressed="true" id="desktop"><svg><use href="#desk"/></svg>桌面组件</button>
+            <button aria-pressed="false" id="menubar"><svg><use href="#bar"/></svg>菜单栏</button>
+          </div>
+        </div>
+      </div>
+      <a class="down" href="#features" aria-label="向下查看功能"><svg><use href="#next"/></svg></a>
+    </section>
+    <section class="wrap section" id="features">
+      <h2>少开一个窗口，多看一眼今天。</h2>
+      <div class="features">
+        <article><svg><use href="#desk"/></svg><h3>桌面，留给你安排</h3><p>拖动星期栏，把月历放到壁纸的留白处。底色、透明度、毛玻璃强度都能调，也能只保留菜单栏图标。</p></article>
+        <article><svg><use href="#date"/></svg><h3>节气和假期，一起看</h3><p>公历下方标出农历和二十四节气。选中冬至，读一句节令小注。安排出行时，也能看到假期和补班日。</p></article>
+        <article><svg><use href="#sync"/></svg><h3>接上你的 Mac 日历</h3><p>选择想显示的系统日历，查看空档，双击日期记下约定。日程也可以只存在这台 Mac 上，交给系统通知来提醒。</p></article>
+      </div>
+    </section>
+    <section class="wrap install" id="install">
+      <div class="finder" aria-hidden="true">
+        <div class="traffic"><i></i><i></i><i></i>DayFlow</div>
+        <div class="drag"><span><img src="./assets/dayflow.png" alt="" width="74" height="74">日序</span>
+        <svg class="dragline" viewBox="0 0 70 24"><path d="M2 12h60" stroke-dasharray="4 5"/><path d="m55 4 9 8-9 8"/></svg>
+        <span><svg class="folder" viewBox="0 0 80 74"><path fill="#348bda" d="M3 20q0-7 6-7h22l8 7h32q6 0 6 6v32H3z"/><rect x="5" y="23" width="70" height="35" fill="#e6f5ff"/><rect x="3" y="26" width="74" height="39" rx="5" fill="#62c4fa"/><path d="m31 54 12-21m-6 0 12 21M27 48h27" stroke="#2789d1" stroke-width="4"/></svg>Applications</span></div>
+      </div>
+      <div>
+        <h2>拖一下，装好日序。</h2>
+        <ol>
+          <li><a href="https://github.com/kairenchen123/DayFlow-for-Mac/releases/latest/download/DayFlow.dmg">下载 DayFlow.dmg</a>，双击打开。</li>
+          <li>将「日序」拖进「应用程序」，推出磁盘映像。</li>
+          <li>从「应用程序」启动，点击菜单栏的日期图标。</li>
+        </ol>
+        <p>当前版本使用临时签名，未经 Apple 公证。首次打开如遇提示，请先核对<a href="https://github.com/kairenchen123/DayFlow-for-Mac/releases/latest">发布来源与校验文件</a>，再参阅 <a href="https://support.apple.com/zh-cn/102445">Apple 安全打开指南</a>。</p>
+      </div>
+    </section>
+    <section class="wrap section faq" id="faq">
+      <h2>常见问题</h2>
+      <div>
+        <details><summary>日序需要注册或联网吗？</summary><p>无需注册。本机日程可以离线使用，文件以明文保存在 Mac 的应用支持目录。网页预览里的示例只在当前页面暂存，刷新即清空，不会读取你的日历。</p></details>
+        <details><summary>在 macOS 小组件库里找不到日序？</summary><p>桌面月历是跟随日序运行的原生窗口。右击菜单栏日期图标即可显示或隐藏它。拖不动时，请在「设置 → 外观」里关闭「锁定组件位置」。</p></details>
+        <details><summary>连接 Mac 日历后会怎样？</summary><p>在「设置 → 日历同步」授权后，可以选择显示和写入的日历。针对系统日历的修改会同步回对应账户，已经存在的本机日程不会自动迁移。</p></details>
+        <details><summary>日程提醒会像闹钟一样持续响铃吗？</summary><p>本机日程使用系统通知，系统日历里的活动使用日历提醒。需要持续响铃时，请在「时钟」应用中另设闹钟。</p></details>
+        <details><summary>哪些年份有中国内地放假和补班标记？</summary><p>当前版本收录了 2026 和 2027 年的安排。其他年份依然可以查看农历和节气，临近午夜的节气推算可能相差一天。</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#home"><img src="./assets/dayflow.png" width="34" height="34" alt="">日序 <span>DayFlow</span></a>
+    <a href="https://github.com/kairenchen123/DayFlow-for-Mac/releases">版本记录</a>
+    <a href="https://github.com/kairenchen123/DayFlow-for-Mac/issues">反馈问题</a>
+    <a href="https://github.com/kairenchen123/DayFlow-for-Mac" aria-label="GitHub 仓库"><svg><use href="#github"/></svg></a>
+  </footer>
+  <dialog id="editor" aria-labelledby="demoHeading">
+    <form id="entry">
+      <h3 id="demoHeading">添加示例日程</h3>
+      <p id="demoDate"></p>
+      <label>日程名称<input name="title" type="text" placeholder="例如，去看展" maxlength="32" required autofocus></label>
+      <label>开始时间<input name="time" type="time" value="10:00" required></label>
+      <p>仅供网页体验，刷新即清空，不会写入系统日历。</p>
+      <div><button type="button" id="cancel">取消</button><button type="submit">添加</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

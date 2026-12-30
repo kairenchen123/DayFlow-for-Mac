@@ -9,7 +9,7 @@
   <strong>macOS 14+</strong>　 ·　 Apple 芯片与 Intel 通用　 ·　 <a href="https://github.com/kairenchen123/DayFlow-for-Mac/releases/latest">版本说明与校验文件</a>
 </p>
 <p align="center">
-  <a href="#快速开始">快速开始</a>　 /　 <a href="#日常操作">日常操作</a>　 /　 <a href="#数据与隐私">数据与隐私</a>　 /　 <a href="#开发指南">开发指南</a>
+  <a href="https://kairenchen123.github.io/DayFlow-for-Mac/">访问官网 · 体验日历</a>　 /　 <a href="#快速开始">快速开始</a>　 /　 <a href="#日常操作">日常操作</a>　 /　 <a href="#数据与隐私">数据与隐私</a>　 /　 <a href="#开发指南">开发指南</a>
 </p>
 
 ## 日序 DayFlow
@@ -92,6 +92,7 @@ open "build/日序.app"
 | [Sources/Views](Sources/Views) | 月历、日程编辑器和设置界面 |
 | [Resources](Resources) · [Tools](Tools) | 应用配置和图标生成工具 |
 | [Tests](Tests) | 可独立运行的回归测试 |
+| [site](site) | 官网与交互预览，可直接打开 `index.html`，由 `gh-pages` 分支托管 |
 
 <details>
 <summary><strong>构建与本机签名</strong></summary>

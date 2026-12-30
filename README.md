@@ -3,7 +3,10 @@
 </p>
 
 <p align="center">
-  <strong>macOS 14+</strong>　 ·　 SwiftUI + AppKit　 ·　 无第三方依赖
+  <a href="https://github.com/kairenchen123/DayFlow-for-Mac/releases/latest/download/DayFlow.dmg"><img src="Docs/download.svg" alt="下载 DayFlow.dmg" width="244" height="48"></a>
+</p>
+<p align="center">
+  <strong>macOS 14+</strong>　 ·　 Apple 芯片与 Intel 通用　 ·　 <a href="https://github.com/kairenchen123/DayFlow-for-Mac/releases/latest">版本说明与校验文件</a>
 </p>
 <p align="center">
   <a href="#快速开始">快速开始</a>　 /　 <a href="#日常操作">日常操作</a>　 /　 <a href="#数据与隐私">数据与隐私</a>　 /　 <a href="#开发指南">开发指南</a>
@@ -21,19 +24,17 @@
 
 ## 快速开始
 
-准备一台运行 **macOS 14 或更高版本** 的 Mac，并安装带有 Swift 编译器的 Xcode 或 Command Line Tools。首次安装命令行工具可运行 `xcode-select --install`。
+1. [下载 DayFlow.dmg](https://github.com/kairenchen123/DayFlow-for-Mac/releases/latest/download/DayFlow.dmg)，双击打开。
+2. 把「日序」拖到 **Applications（应用程序）** 文件夹，完成后推出磁盘映像。
+3. 从「应用程序」中打开「日序」。无需安装 Xcode 或其他依赖。
 
-```sh
-git clone https://github.com/kairenchen123/DayFlow-for-Mac.git
-cd DayFlow-for-Mac
-./build.sh
-open "build/日序.app"
-```
+> [!NOTE]
+> 当前版本使用临时签名，未经 Apple 公证。若首次打开时提示无法验证开发者，请先核对[下载来源和校验文件](https://github.com/kairenchen123/DayFlow-for-Mac/releases/latest)。确认信任后，可按 [Apple 安全打开指南](https://support.apple.com/zh-cn/102445) 前往「系统设置 → 隐私与安全性」查看打开选项。
 
 首次启动后，在屏幕顶部找到日期图标。想先试用，可以直接在本机添加日程，无需开放系统日历权限。
 
 > [!TIP]
-> 想先看看效果？退出日序后运行 `open "build/日序.app" --args --demo`，就能看到封面里的三条示例日程。演示模式使用临时目录，不连接系统日历。退出后正常打开即可返回自己的月历。
+> 想先看看效果？退出日序后运行 `open "/Applications/日序.app" --args --demo`，就能看到封面里的三条示例日程。演示模式使用临时目录，不连接系统日历。退出后正常打开即可返回自己的月历。
 
 ## 日常操作
 
@@ -70,6 +71,17 @@ open "build/日序.app"
 
 ## 开发指南
 
+准备一台运行 **macOS 14 或更高版本** 的 Mac，并安装带有 Swift 编译器的 Xcode 或 Command Line Tools。首次安装命令行工具可运行 `xcode-select --install`。
+
+```sh
+git clone https://github.com/kairenchen123/DayFlow-for-Mac.git
+cd DayFlow-for-Mac
+./build.sh
+open "build/日序.app"
+```
+
+运行 `./build.sh dmg` 可生成通用安装包 `build/DayFlow.dmg` 及其 SHA-256 校验文件。打包时始终使用临时签名，不读取本机的签名身份配置。
+
 运行 `./build.sh test` 检查月历排布、节假日、跨日提醒、本机日程读写、桌面拖动边界和菜单栏弹窗定位。测试使用隔离的模拟数据。
 
 | 目录 | 职责 |
@@ -84,7 +96,7 @@ open "build/日序.app"
 <details>
 <summary><strong>构建与本机签名</strong></summary>
 
-脚本按当前 Mac 的架构编译，生成的应用、图标和缓存都在 `build/` 中。默认使用临时签名，适合本机试用，未经公证。重新构建后，系统可能再次请求日历权限。
+不带参数的 `./build.sh` 按当前 Mac 的架构编译，生成的应用、图标和缓存都在 `build/` 中。默认使用临时签名，适合本机试用，未经公证。重新构建后，系统可能再次请求日历权限。
 
 如果钥匙串中已有可用的代码签名身份，可以在本机设置环境变量 `DAYFLOW_SIGN_IDENTITY` 后运行 `./build.sh`，后续构建沿用同一身份。请将证书、私钥和本机配置保留在仓库之外。
 

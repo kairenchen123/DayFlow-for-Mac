@@ -1,0 +1,33 @@
+name: Package DayFlow for macOS
+
+on:
+  push:
+    tags: ['v0.1.2']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check version and run tests
+        run: |
+          version=$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
+          test "$GITHUB_REF_NAME" = "v$version"
+          ./build.sh test
+      - name: Package and verify both architectures
+        run: ./build.sh dmg
+      - name: Publish DMG and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd build
+          shasum -a 256 -c DayFlow.dmg.sha256
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "日序 DayFlow $GITHUB_REF_NAME" \
+            --notes-file ../.github/release-notes.md DayFlow.dmg DayFlow.dmg.sha256

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="244" height="48" viewBox="0 0 244 48" role="img" aria-label="下载 DayFlow.dmg">
+  <defs>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop stop-color="#2479ee"/>
+      <stop offset="1" stop-color="#075acb"/>
+    </linearGradient>
+  </defs>
+  <rect width="244" height="48" rx="14" fill="url(#blue)"/>
+  <g fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M38 13v15m-6-6 6 6 6-6m-16 6v3q0 3 3 3h14q3 0 3-3v-3"/>
+  </g>
+  <text x="62" y="30" fill="white" font-size="17" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">下载 DayFlow.dmg</text>
+</svg>

@@ -2,24 +2,34 @@ name: Package DayFlow for macOS
 
 on:
   push:
-    tags: ['v0.1.2']
+    branches: [main]
+    paths: ['.github/releases/v0.1.2.md']
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency: dayflow-v0.1.2
 
 jobs:
   release:
     runs-on: macos-15
     timeout-minutes: 15
+    env:
+      RELEASE_TAG: v0.1.2
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Check version and run tests
+          fetch-depth: 0
+      - name: Build only from the tagged source
         run: |
+          cp ".github/releases/$RELEASE_TAG.md" "$RUNNER_TEMP/notes.md"
+          git checkout --detach "refs/tags/$RELEASE_TAG"
           version=$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
-          test "$GITHUB_REF_NAME" = "v$version"
-          ./build.sh test
+          test "$RELEASE_TAG" = "v$version"
+      - name: Run tests
+        run: ./build.sh test
       - name: Package and verify both architectures
         run: ./build.sh dmg
       - name: Publish DMG and checksum
@@ -28,6 +38,10 @@ jobs:
         run: |
           cd build
           shasum -a 256 -c DayFlow.dmg.sha256
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --title "日序 DayFlow $GITHUB_REF_NAME" \
-            --notes-file ../.github/release-notes.md DayFlow.dmg DayFlow.dmg.sha256
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists. Leaving its files unchanged."
+            exit 0
+          fi
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "日序 DayFlow $RELEASE_TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" DayFlow.dmg DayFlow.dmg.sha256

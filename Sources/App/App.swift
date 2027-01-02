@@ -3,13 +3,6 @@ import EventKit
 import SwiftUI
 import UserNotifications
 
-final class DesktopPanel: NSPanel {
-  override var canBecomeKey: Bool { false }
-  override var canBecomeMain: Bool { false }
-}
-final class DesktopHost: NSHostingView<CalendarView> {
-  override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-}
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate,
   NSWindowDelegate, NSPopoverDelegate
@@ -43,21 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     model.move = { [weak self] origin, finished in self?.drag(origin, finished: finished) }
     model.place = { [weak self] corner in self?.place(corner) }
     configureStatus()
-    let view = CalendarView(model: model, mini: false)
-    desktop = DesktopPanel(
-      contentRect: NSRect(x: 0, y: 0, width: view.width, height: view.height),
-      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-    desktop.title = "日序桌面日历"
-    desktop.isReleasedWhenClosed = false
-    desktop.hidesOnDeactivate = false
-    desktop.isFloatingPanel = false
-    desktop.isOpaque = false
-    desktop.hasShadow = true
-    desktop.backgroundColor = .clear
-    desktop.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
-    desktop.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
-    desktop.isMovable = false
-    desktop.contentView = DesktopHost(rootView: view)
+    desktop = DesktopPanel(calendar: CalendarView(model: model, mini: false))
     restorePosition()
     apply()
     model.onPreferences = { [weak self] in self?.apply() }
@@ -153,32 +132,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
   }
   private func apply() {
     let p = model.prefs
+    desktop.applyScope(p.desktopScope)
     if previousVisible != p.visible {
       previousVisible = p.visible
       if p.visible { desktop.orderFrontRegardless() } else { desktop.orderOut(nil) }
     }
     let appearance: NSAppearance? =
       p.theme == 0 ? nil : NSAppearance(named: p.theme == 1 ? .aqua : .darkAqua)
-    for window in [desktop, editor, settings] { window?.appearance = appearance }
-    popover.appearance = appearance
+    for case let window? in [desktop, editor, settings] where window.appearance?.name != appearance?.name {
+      window.appearance = appearance
+    }
+    if popover.appearance?.name != appearance?.name { popover.appearance = appearance }
   }
   @objc private func screenChanged() {
     popover.close()
-    restorePosition()
+    restorePosition(keepVisible: true)
   }
-  private func restorePosition() {
+  private func restorePosition(keepVisible: Bool = false) {
     guard let screen = NSScreen.main else { return }
-    let f = screen.visibleFrame
-    var origin = DesktopCorner.topRight.origin(size: desktop.frame.size, in: f)
-    if !demo, let pos = UserDefaults.standard.string(forKey: "widgetOrigin") {
-      let pt = NSPointFromString(pos)
-      if NSScreen.screens.contains(where: {
-        $0.visibleFrame.contains(NSRect(origin: pt, size: desktop.frame.size))
-      }) {
-        origin = pt
-      }
+    let saved = demo ? nil : UserDefaults.standard.string(forKey: "widgetOrigin")
+    if let origin = DesktopCorner.restoredOrigin(
+      frame: desktop.frame, saved: saved.map(NSPointFromString),
+      main: screen.visibleFrame, displays: NSScreen.screens.map(\.visibleFrame),
+      keepVisible: keepVisible)
+    {
+      desktop.setFrameOrigin(origin)
     }
-    desktop.setFrameOrigin(origin)
   }
   private func place(_ corner: DesktopCorner) {
     guard let s = desktop.screen ?? NSScreen.main else { return }
@@ -306,6 +285,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
   @objc private func newEvent() { showEditor(nil) }
   @objc private func prefs() { showSettings(0) }
   @objc private func toggle() { model.prefs.visible.toggle() }
+  @objc private func selectScope(_ sender: NSMenuItem) {
+    guard let scope = sender.representedObject as? DesktopScope,
+      scope != model.prefs.desktopScope else { return }
+    model.prefs.desktopScope = scope
+  }
   @objc private func resetPosition() {
     if !demo { UserDefaults.standard.removeObject(forKey: "widgetOrigin") }
     restorePosition()
@@ -316,15 +300,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
   private func menu() {
     popover.close()
     let menu = NSMenu()
-    func add(_ title: String, _ action: Selector, _ key: String = "") {
+    @discardableResult
+    func add(_ title: String, _ action: Selector, _ key: String = "") -> NSMenuItem {
       let entry = menu.addItem(withTitle: title, action: action, keyEquivalent: key)
       entry.target = self
+      return entry
     }
     add("新建日程…", #selector(newEvent), "n")
     add("回到今天", #selector(today), "t")
     menu.addItem(.separator())
     add(model.prefs.visible ? "隐藏桌面组件" : "添加到桌面", #selector(toggle))
     add("还原组件位置", #selector(resetPosition))
+    menu.addItem(.separator())
+    for scope in DesktopScope.allCases {
+      let item = add(scope.title, #selector(selectScope(_:)))
+      item.representedObject = scope
+      item.state = scope == model.prefs.desktopScope ? .on : .off
+    }
+    menu.addItem(.separator())
     add("设置…", #selector(prefs), ",")
     menu.addItem(.separator())
     add("退出日序", #selector(quit), "q")

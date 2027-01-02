@@ -11,7 +11,9 @@ struct Blur: NSViewRepresentable {
     v.alphaValue = strength
     return v
   }
-  func updateNSView(_ v: NSVisualEffectView, context: Context) { v.alphaValue = strength }
+  func updateNSView(_ v: NSVisualEffectView, context: Context) {
+    if v.alphaValue != strength { v.alphaValue = strength }
+  }
 }
 struct MoveArea: NSViewRepresentable {
   let model: Model
@@ -235,7 +237,9 @@ struct CalendarView: View {
     let base: Color = isDark ? Color(rgb: 0x171924) : .white
     let colored = p.tint < 0 ? base : Color(rgb: p.tint)
     return ZStack {
-      Blur(strength: mini ? 1 : p.blur).allowsHitTesting(false)
+      if mini || (p.blur > 0 && p.opacity < 1) {
+        Blur(strength: mini ? 1 : p.blur).allowsHitTesting(false)
+      }
       colored.opacity(mini ? 0.85 : p.opacity)
       if isDark && p.tint >= 0 { Color.black.opacity(0.58 * (mini ? 1 : p.opacity)) }
     }

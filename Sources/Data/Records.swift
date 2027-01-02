@@ -48,7 +48,24 @@ struct FileStore {
     try JSONEncoder().encode(list).write(to: url, options: .atomic)
   }
 }
+enum DesktopScope: String, CaseIterable {
+  case current, all
+
+  var title: String {
+    switch self {
+    case .current: return "仅在当前桌面显示"
+    case .all: return "在所有桌面显示"
+    }
+  }
+}
+
 struct Preferences: Codable {
+  // Older preferences.v1 records have no scope. Keep their other fields intact.
+  private var desktopScopeValue: String?
+  var desktopScope: DesktopScope {
+    get { desktopScopeValue.flatMap(DesktopScope.init(rawValue:)) ?? .current }
+    set { desktopScopeValue = newValue.rawValue }
+  }
   var theme = 0
   var opacity = 0.74
   var blur = 0.96

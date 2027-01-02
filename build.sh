@@ -3,8 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 case "${1:-build}" in
-    build|test|dmg) ;;
-    *) echo "Usage: ./build.sh [build|test|dmg]" >&2; exit 2 ;;
+    build|test|test-panel|dmg) ;;
+    *) echo "Usage: ./build.sh [build|test|test-panel|dmg]" >&2; exit 2 ;;
 esac
 
 out="$PWD/build"
@@ -24,6 +24,12 @@ if [[ ${1:-} == test ]]; then
     xcrun swiftc "${flags[@]}" Sources/App/MenuPlacement.swift Sources/Calendar/*.swift \
         Sources/Data/*.swift Tests/Checks.swift -o "$out/checks"
     exec "$out/checks"
+fi
+
+if [[ ${1:-} == test-panel ]]; then
+    xcrun swiftc "${flags[@]}" Sources/App/{DesktopPanel,MenuPlacement}.swift Sources/Calendar/*.swift \
+        Sources/Data/*.swift Sources/Views/CalendarView.swift Tests/PanelChecks.swift -o "$out/panel-checks"
+    exec "$out/panel-checks"
 fi
 
 app="$out/日序.app"

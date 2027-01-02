@@ -1,22 +1,17 @@
 name: Package DayFlow for macOS
 
 on:
-  push:
-    branches: [main]
-    paths: ['.github/releases/v0.1.2.md']
   workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency: dayflow-v0.1.2
+concurrency: dayflow-release
 
 jobs:
   release:
     runs-on: macos-15
     timeout-minutes: 15
-    env:
-      RELEASE_TAG: v0.1.2
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -24,10 +19,11 @@ jobs:
           fetch-depth: 0
       - name: Build only from the tagged source
         run: |
-          cp ".github/releases/$RELEASE_TAG.md" "$RUNNER_TEMP/notes.md"
-          git checkout --detach "refs/tags/$RELEASE_TAG"
           version=$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
-          test "$RELEASE_TAG" = "v$version"
+          tag="v$version"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$tag^{commit}")"
+          cp ".github/releases/$tag.md" "$RUNNER_TEMP/notes.md"
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
       - name: Run tests
         run: ./build.sh test
       - name: Package and verify both architectures

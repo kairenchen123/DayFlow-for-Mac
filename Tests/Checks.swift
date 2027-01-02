@@ -3,6 +3,24 @@ import Foundation
 @main
 struct Checks {
   @MainActor static func main() async throws {
+    var legacy = Preferences()
+    legacy.opacity = 0.43
+    legacy.visible = false
+    legacy.lock = true
+    legacy.synced = true
+    legacy.hiddenSources = ["example"]
+    let encoded = try JSONEncoder().encode(legacy)
+    precondition(!String(decoding: encoded, as: UTF8.self).contains("desktopScope"))
+    var migrated = try JSONDecoder().decode(Preferences.self, from: encoded)
+    precondition(migrated.desktopScope == .current)
+    for scope in [DesktopScope.all, .current] {
+      migrated.desktopScope = scope
+      migrated = try JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(migrated))
+      precondition(migrated.desktopScope == scope && !migrated.visible)
+      precondition(migrated.lock && migrated.opacity == 0.43 && migrated.synced)
+      precondition(migrated.hiddenSources == ["example"])
+    }
+    print("PASS: backward-compatible desktop scope and persistence of existing preferences")
     let original = CGRect(x: 745, y: 582, width: 364, height: 490)
     let visible = CGRect(x: 0, y: 0, width: 1470, height: 923)
     let anchor = CGRect(x: 907, y: 923, width: 23, height: 33)
@@ -40,6 +58,29 @@ struct Checks {
       precondition(stop.x == display.maxX - widget.width && stop.y == display.minY)
     }
     print("PASS: desktop placement, four corners, saved positions and drag bounds")
+    let external = CGRect(x: -1280, y: 0, width: 1280, height: 800)
+    let frame = CGRect(x: -960, y: 160, width: widget.width, height: widget.height)
+    let home = DesktopCorner.topRight.origin(size: widget, in: visible)
+    for saved in [nil, frame.origin] {
+      // The main display may change with focus. Keep the calendar on its own display.
+      precondition(DesktopCorner.restoredOrigin(
+        frame: frame, saved: saved, main: visible, displays: [visible, external],
+        keepVisible: true) == nil)
+    }
+    precondition(DesktopCorner.restoredOrigin(
+      frame: frame, saved: nil, main: visible, displays: [visible, external],
+      keepVisible: false) == home)
+    precondition(DesktopCorner.restoredOrigin(
+      frame: frame, saved: frame.origin, main: visible, displays: [visible],
+      keepVisible: true) == home)
+    let fallback = CGRect(origin: home, size: widget)
+    precondition(DesktopCorner.restoredOrigin(
+      frame: fallback, saved: frame.origin, main: visible, displays: [visible, external],
+      keepVisible: true) == frame.origin)
+    precondition(DesktopCorner.restoredOrigin(
+      frame: fallback, saved: nil, main: visible, displays: [visible],
+      keepVisible: true) == nil)
+    print("PASS: stable Space geometry, explicit reset and display removal/reconnection")
     let date = Days.date
     let a = Almanac.info
     precondition(a(date(2026, 12, 22)).term == "冬至")

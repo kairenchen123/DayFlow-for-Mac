@@ -6,6 +6,19 @@ enum DesktopCorner: String, CaseIterable {
   case bottomLeft = "左下"
   case bottomRight = "右下"
 
+  // Repeated screen notifications during a Space change must not reposition a valid panel.
+  // A reconnected display can still reclaim its saved position.
+  static func restoredOrigin(
+    frame: CGRect, saved: CGPoint?, main: CGRect, displays: [CGRect], keepVisible: Bool
+  ) -> CGPoint? {
+    if let saved, displays.contains(where: { $0.contains(CGRect(origin: saved, size: frame.size)) }) {
+      return saved == frame.origin ? nil : saved
+    }
+    if keepVisible && displays.contains(where: { $0.contains(frame) }) { return nil }
+    let fallback = topRight.origin(size: frame.size, in: main)
+    return fallback == frame.origin ? nil : fallback
+  }
+
   func origin(size: CGSize, in area: CGRect) -> CGPoint {
     let x = self == .topLeft || self == .bottomLeft ? area.minX + 30 : area.maxX - size.width - 30
     let y = self == .topLeft || self == .topRight ? area.maxY - size.height - 28 : area.minY + 28

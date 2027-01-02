@@ -62,6 +62,11 @@ struct SettingsView: View {
       }
       Section {
         Toggle("在桌面上显示日历", isOn: prefs.visible)
+        Picker("显示范围", selection: prefs.desktopScope) {
+          ForEach(DesktopScope.allCases, id: \.self) { scope in
+            Text(scope.title).tag(scope)
+          }
+        }
         Toggle("锁定组件位置", isOn: prefs.lock)
         HStack {
           Text("移动到")

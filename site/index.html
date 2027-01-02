@@ -42,7 +42,7 @@
       </header>
       <div class="hero-content wrap">
         <div class="intro">
-          <a class="version" href="https://github.com/kairenchen123/DayFlow-for-Mac/releases/latest"><i></i>v0.1.2 现已发布 <svg><use href="#next"/></svg></a>
+          <a class="version" href="https://github.com/kairenchen123/DayFlow-for-Mac/releases/tag/v0.1.4"><i></i>v0.1.4 · 桌面显示范围可选 <svg><use href="#next"/></svg></a>
           <h1>一眼看整月，<br>随手记<span>今天<svg viewBox="0 0 176 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 16 Q69 -2 170 6 Q175 7 169 10 Q85 5 4 19 Q0 20 2 16Z"/></svg></span>。</h1>
           <p>一款轻量的 Mac 原生日历。<br>在桌面和菜单栏，随时查看日程、农历与节气。</p>
           <div class="ctas">
@@ -86,7 +86,7 @@
     <section class="wrap section" id="features">
       <h2>少开一个窗口，多看一眼今天。</h2>
       <div class="features">
-        <article><svg><use href="#desk"/></svg><h3>桌面，留给你安排</h3><p>拖动星期栏，把月历放到壁纸的留白处。底色、透明度、毛玻璃强度都能调，也能只保留菜单栏图标。</p></article>
+        <article><svg><use href="#desk"/></svg><h3>月历，放在哪一面？</h3><p>拖动星期栏，把月历放在壁纸的留白处。让它随当前桌面滑入，或在所有桌面常驻。底色、透明度和毛玻璃强度都能调。</p></article>
         <article><svg><use href="#date"/></svg><h3>节气和假期，一起看</h3><p>公历下方标出农历和二十四节气。选中冬至，读一句节令小注。安排出行时，也能看到假期和补班日。</p></article>
         <article><svg><use href="#sync"/></svg><h3>接上你的 Mac 日历</h3><p>选择想显示的系统日历，查看空档，双击日期记下约定。日程也可以只存在这台 Mac 上，交给系统通知来提醒。</p></article>
       </div>
@@ -102,8 +102,8 @@
         <h2>拖一下，装好日序。</h2>
         <ol>
           <li><a href="https://github.com/kairenchen123/DayFlow-for-Mac/releases/latest/download/DayFlow.dmg">下载 DayFlow.dmg</a>，双击打开。</li>
-          <li>将「日序」拖进「应用程序」，推出磁盘映像。</li>
-          <li>从「应用程序」启动，点击菜单栏的日期图标。</li>
+          <li>将「日序」拖进「应用程序」。升级时请先退出旧版，再选择「替换」。</li>
+          <li>推出磁盘映像，从「应用程序」启动日序。</li>
         </ol>
         <p>当前版本使用临时签名，未经 Apple 公证。首次打开如遇提示，请先核对<a href="https://github.com/kairenchen123/DayFlow-for-Mac/releases/latest">发布来源与校验文件</a>，再参阅 <a href="https://support.apple.com/zh-cn/102445">Apple 安全打开指南</a>。</p>
       </div>
@@ -112,8 +112,9 @@
       <h2>常见问题</h2>
       <div>
         <details><summary>日序需要注册或联网吗？</summary><p>无需注册。本机日程可以离线使用，文件以明文保存在 Mac 的应用支持目录。网页预览里的示例只在当前页面暂存，刷新即清空，不会读取你的日历。</p></details>
+        <details><summary>切换桌面后，月历去哪了？</summary><p>从 v0.1.4 起，月历默认只留在启动或恢复显示时所在的桌面，随桌面一起滑动，减少切换时的闪烁。想让每个桌面都显示月历，右击菜单栏日期图标，选择「在所有桌面显示」。菜单栏小日历在两个模式下都能使用。</p></details>
         <details><summary>在 macOS 小组件库里找不到日序？</summary><p>桌面月历是跟随日序运行的原生窗口。右击菜单栏日期图标即可显示或隐藏它。拖不动时，请在「设置 → 外观」里关闭「锁定组件位置」。</p></details>
-        <details><summary>连接 Mac 日历后会怎样？</summary><p>在「设置 → 日历同步」授权后，可以选择显示和写入的日历。针对系统日历的修改会同步回对应账户，已经存在的本机日程不会自动迁移。</p></details>
+        <details><summary>连接 Mac 日历后会怎样？</summary><p>升级后，系统可能再次请求日历权限。在「设置 → 日历同步」授权后，可以选择显示和写入的日历。针对系统日历的修改会同步回对应账户，已经存在的本机日程不会自动迁移。</p></details>
         <details><summary>日程提醒会像闹钟一样持续响铃吗？</summary><p>本机日程使用系统通知，系统日历里的活动使用日历提醒。需要持续响铃时，请在「时钟」应用中另设闹钟。</p></details>
         <details><summary>哪些年份有中国内地放假和补班标记？</summary><p>当前版本收录了 2026 和 2027 年的安排。其他年份依然可以查看农历和节气，临近午夜的节气推算可能相差一天。</p></details>
       </div>
